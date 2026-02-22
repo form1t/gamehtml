@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Space Dodge</title>
+<style>
+body {
+    margin: 0;
+    overflow: hidden;
+    background: black;
+    font-family: Arial;
+    color: white;
+}
+
+#player {
+    width: 50px;
+    height: 50px;
+    background: cyan;
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.meteor {
+    width: 40px;
+    height: 40px;
+    background: red;
+    position: absolute;
+    top: 0;
+}
+
+#score {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    font-size: 20px;
+}
+</style>
+</head>
+<body>
+
+<div id="player"></div>
+<div id="score">Score: 0</div>
+
+<script>
+const player = document.getElementById("player");
+const scoreDisplay = document.getElementById("score");
+
+let playerX = window.innerWidth / 2 - 25;
+let score = 0;
+let gameOver = false;
+
+document.addEventListener("keydown", function(e) {
+    if (e.key === "ArrowLeft" && playerX > 0) {
+        playerX -= 20;
+    }
+    if (e.key === "ArrowRight" && playerX < window.innerWidth - 50) {
+        playerX += 20;
+    }
+    player.style.left = playerX + "px";
+});
+
+function createMeteor() {
+    if (gameOver) return;
+
+    const meteor = document.createElement("div");
+    meteor.classList.add("meteor");
+    meteor.style.left = Math.random() * (window.innerWidth - 40) + "px";
+    document.body.appendChild(meteor);
+
+    let meteorY = 0;
+    let speed = 3 + Math.random() * 3;
+
+    const fall = setInterval(() => {
+        if (gameOver) {
+            clearInterval(fall);
+            meteor.remove();
+            return;
+        }
+
+        meteorY += speed;
+        meteor.style.top = meteorY + "px";
+
+        // Проверка столкновения
+        const playerRect = player.getBoundingClientRect();
+        const meteorRect = meteor.getBoundingClientRect();
+
+        if (
+            meteorRect.left < playerRect.right &&
+            meteorRect.right > playerRect.left &&
+            meteorRect.top < playerRect.bottom &&
+            meteorRect.bottom > playerRect.top
+        ) {
+            gameOver = true;
+            alert("Game Over! Score: " + score);
+            location.reload();
+        }
+
+        if (meteorY > window.innerHeight) {
+            clearInterval(fall);
+            meteor.remove();
+        }
+    }, 20);
+}
+
+setInterval(createMeteor, 1000);
+
+setInterval(() => {
+    if (!gameOver) {
+        score++;
+        scoreDisplay.textContent = "Score: " + score;
+    }
+}, 1000);
+
+</script>
+
+</body>
+</html>
